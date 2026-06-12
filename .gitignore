@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Ambiente Virtual
+venv/
+env/
+ENV/
+.venv
+
+# Variáveis de Ambiente (IMPORTANTE - contém senhas!)
+.env
+.env.local
+.env.*.local
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+
+# Docker
+docker-data/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Banco de dados local (se houver)
+*.db
+*.sqlite3
+
+# Cache
+.cache/
+.pytest_cache/
+
+# Arquivos temporários
+*.tmp
+*.bak

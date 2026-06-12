@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ pet.name }} - Pet Social</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    
+    <!-- Navbar -->
+    <nav class="gradient-bg shadow-lg">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <a href="/" class="flex items-center space-x-2">
+                    <i class="fas fa-paw text-white text-3xl"></i>
+                    <h1 class="text-white text-2xl font-bold">Pet Social</h1>
+                </a>
+                
+                <a href="/" class="text-white hover:text-gray-200 transition">
+                    <i class="fas fa-arrow-left mr-2"></i>Voltar
+                </a>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Pet Details -->
+    <div class="container mx-auto px-4 py-12">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+            
+            <!-- Imagem/Card do Pet -->
+            <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
+                <div class="h-96 bg-gradient-to-br from-purple-400 to-pink-400 flex items-center justify-center relative">
+                    <i class="fas fa-paw text-white text-9xl opacity-30"></i>
+                    <span class="absolute top-6 right-6 bg-green-500 text-white px-6 py-3 rounded-full text-lg font-bold shadow-lg">
+                        {{ pet.status }}
+                    </span>
+                </div>
+                
+                <div class="p-8">
+                    <div class="flex items-center justify-center space-x-4 mb-6">
+                        <button onclick="showDonateModal('{{ pet._id }}')" class="flex-1 bg-yellow-400 hover:bg-yellow-500 text-gray-800 font-bold py-4 rounded-xl transition-all transform hover:scale-105 shadow-lg">
+                            <i class="fas fa-heart text-xl mr-2"></i>
+                            <span class="text-lg">Doar</span>
+                        </button>
+                        <button onclick="showAdoptModal('{{ pet._id }}')" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold py-4 rounded-xl transition-all transform hover:scale-105 shadow-lg">
+                            <i class="fas fa-home text-xl mr-2"></i>
+                            <span class="text-lg">Adotar</span>
+                        </button>
+                    </div>
+                    
+                    <!-- Doações -->
+                    <div class="bg-yellow-50 rounded-xl p-6 text-center">
+                        <p class="text-gray-600 mb-2">Total Arrecadado</p>
+                        <h3 class="text-4xl font-bold text-yellow-600">
+                            R$ {{ "%.2f"|format(total_donated) }}
+                        </h3>
+                        <p class="text-gray-500 text-sm mt-2">{{ donations|length }} doações</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Informações -->
+            <div class="space-y-6">
+                <div class="bg-white rounded-2xl shadow-lg p-8">
+                    <h1 class="text-5xl font-bold text-gray-800 mb-4">{{ pet.name }}</h1>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-purple-100 p-3 rounded-full">
+                                <i class="fas fa-birthday-cake text-purple-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 text-sm">Idade</p>
+                                <p class="font-bold text-lg">{{ pet.age }} anos</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-blue-100 p-3 rounded-full">
+                                <i class="fas fa-tag text-blue-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 text-sm">Raça</p>
+                                <p class="font-bold text-lg">{{ pet.breed }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-green-100 p-3 rounded-full">
+                                <i class="fas fa-paw text-green-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 text-sm">Espécie</p>
+                                <p class="font-bold text-lg">{{ pet.species }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-pink-100 p-3 rounded-full">
+                                <i class="fas fa-heart text-pink-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 text-sm">Status</p>
+                                <p class="font-bold text-lg">{{ pet.status }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="border-t pt-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-3">
+                            <i class="fas fa-info-circle text-purple-600 mr-2"></i>
+                            Sobre {{ pet.name }}
+                        </h3>
+                        <p class="text-gray-700 text-lg leading-relaxed">
+                            {{ pet.description }}
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Compartilhar -->
+                <div class="bg-white rounded-2xl shadow-lg p-8">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">
+                        <i class="fas fa-share-alt text-purple-600 mr-2"></i>
+                        Compartilhe {{ pet.name }}
+                    </h3>
+                    <div class="flex space-x-3">
+                        <button class="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-lg transition">
+                            <i class="fab fa-facebook-f mr-2"></i>Facebook
+                        </button>
+                        <button class="flex-1 bg-pink-500 hover:bg-pink-600 text-white py-3 rounded-lg transition">
+                            <i class="fab fa-instagram mr-2"></i>Instagram
+                        </button>
+                        <button class="flex-1 bg-green-500 hover:bg-green-600 text-white py-3 rounded-lg transition">
+                            <i class="fab fa-whatsapp mr-2"></i>WhatsApp
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Histórico de Doações -->
+        {% if donations %}
+        <div class="bg-white rounded-2xl shadow-lg p-8">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">
+                <i class="fas fa-history text-purple-600 mr-2"></i>
+                Histórico de Doações
+            </h2>
+            
+            <div class="space-y-4">
+                {% for donation in donations %}
+                <div class="bg-yellow-50 rounded-xl p-6 flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-yellow-200 p-4 rounded-full">
+                            <i class="fas fa-hand-holding-heart text-yellow-600 text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-lg">{{ donation.user_name }}</p>
+                            <p class="text-gray-600 text-sm">{{ donation.user_email }}</p>
+                            {% if donation.message %}
+                            <p class="text-gray-700 italic mt-2">"{{ donation.message }}"</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-3xl font-bold text-green-600">R$ {{ "%.2f"|format(donation.amount) }}</p>
+                        <p class="text-gray-500 text-sm">
+                            {{ donation.created_at.strftime('%d/%m/%Y') if donation.created_at else '-' }}
+                        </p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Footer -->
+    <footer class="gradient-bg text-white py-8 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2024 Pet Social. Feito com ❤️ para os pets.</p>
+        </div>
+    </footer>
+    
+    <!-- Modal de Doação -->
+    <div id="donateModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4">
+            <div class="text-center mb-6">
+                <i class="fas fa-heart text-6xl text-red-500 mb-4"></i>
+                <h3 class="text-3xl font-bold text-gray-800">Doar para {{ pet.name }}</h3>
+            </div>
+            
+            <form id="donateForm" onsubmit="submitDonation(event)">
+                <input type="hidden" name="pet_id" value="{{ pet._id }}">
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-bold mb-2">Seu Nome</label>
+                    <input type="text" name="user_name" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-bold mb-2">Seu Email</label>
+                    <input type="email" name="user_email" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-bold mb-2">Valor (R$)</label>
+                    <input type="number" name="amount" step="0.01" min="5" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-bold mb-2">Mensagem (opcional)</label>
+                    <textarea name="message" rows="3" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600"></textarea>
+                </div>
+                
+                <div class="flex space-x-4">
+                    <button type="button" onclick="closeDonateModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-3 rounded-lg">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="flex-1 bg-yellow-400 hover:bg-yellow-500 text-gray-800 font-bold py-3 rounded-lg">
+                        <i class="fas fa-heart mr-2"></i>Doar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Modal de Adoção -->
+    <div id="adoptModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4">
+            <div class="text-center mb-6">
+                <i class="fas fa-home text-6xl text-purple-600 mb-4"></i>
+                <h3 class="text-3xl font-bold text-gray-800">Adotar {{ pet.name }}</h3>
+            </div>
+            
+            <form id="adoptForm" onsubmit="submitAdoption(event)">
+                <input type="hidden" name="pet_id" value="{{ pet._id }}">
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-bold mb-2">Seu Nome</label>
+                    <input type="text" name="user_name" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-bold mb-2">Seu Email</label>
+                    <input type="email" name="user_email" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-bold mb-2">Telefone</label>
+                    <input type="tel" name="phone" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-bold mb-2">Por que deseja adotar {{ pet.name }}?</label>
+                    <textarea name="message" rows="3" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600"></textarea>
+                </div>
+                
+                <div class="flex space-x-4">
+                    <button type="button" onclick="closeAdoptModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-3 rounded-lg">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-lg">
+                        <i class="fas fa-paper-plane mr-2"></i>Enviar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        function showDonateModal(petId) {
+            document.getElementById('donateModal').classList.remove('hidden');
+            document.getElementById('donateModal').classList.add('flex');
+        }
+        
+        function closeDonateModal() {
+            document.getElementById('donateModal').classList.add('hidden');
+            document.getElementById('donateModal').classList.remove('flex');
+        }
+        
+        function showAdoptModal(petId) {
+            document.getElementById('adoptModal').classList.remove('hidden');
+            document.getElementById('adoptModal').classList.add('flex');
+        }
+        
+        function closeAdoptModal() {
+            document.getElementById('adoptModal').classList.add('hidden');
+            document.getElementById('adoptModal').classList.remove('flex');
+        }
+        
+        async function submitDonation(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+            
+            const data = {
+                pet_id: formData.get('pet_id'),
+                user_name: formData.get('user_name'),
+                user_email: formData.get('user_email'),
+                amount: parseFloat(formData.get('amount')),
+                message: formData.get('message') || ''
+            };
+            
+            try {
+                const response = await fetch('/api/donations', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ ' + result.message);
+                    location.reload();
+                }
+            } catch (error) {
+                alert('❌ Erro: ' + error.message);
+            }
+        }
+        
+        async function submitAdoption(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+            
+            const data = {
+                pet_id: formData.get('pet_id'),
+                user_name: formData.get('user_name'),
+                user_email: formData.get('user_email'),
+                phone: formData.get('phone'),
+                message: formData.get('message')
+            };
+            
+            try {
+                const response = await fetch('/api/adoptions', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ ' + result.message);
+                    location.reload();
+                }
+            } catch (error) {
+                alert('❌ Erro: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

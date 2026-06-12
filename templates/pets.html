@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todos os Pets - Pet Social</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    
+    <!-- Navbar -->
+    <nav class="gradient-bg shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <a href="/" class="flex items-center space-x-2">
+                    <i class="fas fa-paw text-white text-3xl"></i>
+                    <h1 class="text-white text-2xl font-bold">Pet Social</h1>
+                </a>
+                
+                <div class="flex items-center space-x-6">
+                    <a href="/" class="text-white hover:text-gray-200 transition">
+                        <i class="fas fa-home mr-2"></i>Início
+                    </a>
+                    <a href="/admin" class="text-white hover:text-gray-200 transition">
+                        <i class="fas fa-cog mr-2"></i>Admin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Header -->
+    <div class="gradient-bg text-white py-16">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-5xl font-bold mb-4">Encontre Seu Novo Amigo</h1>
+            <p class="text-xl">{{ pets|length }} pets esperando por você 🐾</p>
+        </div>
+    </div>
+    
+    <!-- Filters -->
+    <div class="bg-white shadow-md sticky top-20 z-40">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex flex-wrap items-center gap-4">
+                <div class="flex-1 min-w-[200px]">
+                    <input 
+                        type="text" 
+                        id="searchInput"
+                        placeholder="Buscar por nome..." 
+                        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600"
+                        onkeyup="filterPets()"
+                    >
+                </div>
+                
+                <select id="speciesFilter" onchange="filterPets()" class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                    <option value="">Todas Espécies</option>
+                    <option value="Cachorro">Cachorro</option>
+                    <option value="Gato">Gato</option>
+                    <option value="Coelho">Coelho</option>
+                    <option value="Pássaro">Pássaro</option>
+                </select>
+                
+                <select id="statusFilter" onchange="filterPets()" class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                    <option value="">Todos Status</option>
+                    <option value="disponível" selected>Disponível</option>
+                    <option value="em processo de adoção">Em Processo</option>
+                    <option value="adotado">Adotado</option>
+                </select>
+                
+                <button onclick="clearFilters()" class="px-6 py-2 bg-gray-200 hover:bg-gray-300 rounded-lg font-bold transition">
+                    <i class="fas fa-times mr-2"></i>Limpar
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pets Grid -->
+    <div class="container mx-auto px-4 py-12">
+        <div id="petsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            {% for pet in pets %}
+            <div class="pet-card bg-white rounded-2xl shadow-lg overflow-hidden card-hover cursor-pointer" 
+                 data-name="{{ pet.name|lower }}"
+                 data-species="{{ pet.species }}"
+                 data-status="{{ pet.status }}"
+                 onclick="window.location.href='/pet/{{ pet._id }}'">
+                
+                <div class="relative">
+                    <div class="h-56 bg-gradient-to-br from-purple-400 to-pink-400 flex items-center justify-center">
+                        <i class="fas fa-paw text-white text-9xl opacity-30"></i>
+                    </div>
+                    <span class="absolute top-4 right-4 px-4 py-2 rounded-full text-sm font-bold
+                        {% if pet.status == 'disponível' %}bg-green-500
+                        {% elif pet.status == 'adotado' %}bg-blue-500
+                        {% else %}bg-yellow-500{% endif %} text-white">
+                        {{ pet.status }}
+                    </span>
+                </div>
+                
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-2">{{ pet.name }}</h3>
+                    
+                    <div class="flex items-center text-gray-600 mb-3 space-x-4 text-sm">
+                        <span><i class="fas fa-paw mr-1"></i>{{ pet.species }}</span>
+                        <span><i class="fas fa-birthday-cake mr-1"></i>{{ pet.age }} anos</span>
+                    </div>
+                    
+                    <p class="text-gray-600 mb-4 text-sm line-clamp-2">{{ pet.description }}</p>
+                    
+                    <div class="flex space-x-2">
+                        <button onclick="event.stopPropagation(); showAdoptModal('{{ pet._id }}')" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 rounded-lg transition text-sm">
+                            <i class="fas fa-home mr-1"></i>Adotar
+                        </button>
+                        <button onclick="event.stopPropagation(); window.location.href='/pet/{{ pet._id }}'" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 rounded-lg transition text-sm">
+                            <i class="fas fa-info-circle mr-1"></i>Detalhes
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- No Results -->
+        <div id="noResults" class="hidden text-center py-12">
+            <i class="fas fa-search text-6xl text-gray-400 mb-4"></i>
+            <p class="text-gray-600 text-xl">Nenhum pet encontrado</p>
+            <p class="text-gray-500 mt-2">Tente ajustar os filtros</p>
+        </div>
+        
+        {% if not pets %}
+        <div class="text-center py-12">
+            <i class="fas fa-sad-tear text-6xl text-gray-400 mb-4"></i>
+            <p class="text-gray-600 text-xl">Nenhum pet cadastrado</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Footer -->
+    <footer class="gradient-bg text-white py-8 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2024 Pet Social. Feito com ❤️ para os pets.</p>
+        </div>
+    </footer>
+    
+    <!-- Modal de Adoção -->
+    <div id="adoptModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4">
+            <div class="text-center mb-6">
+                <i class="fas fa-home text-6xl text-purple-600 mb-4"></i>
+                <h3 class="text-3xl font-bold text-gray-800">Solicitar Adoção</h3>
+            </div>
+            
+            <form id="adoptForm" onsubmit="submitAdoption(event)">
+                <input type="hidden" id="adopt_pet_id" name="pet_id">
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-bold mb-2">Seu Nome</label>
+                    <input type="text" name="user_name" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-bold mb-2">Seu Email</label>
+                    <input type="email" name="user_email" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-bold mb-2">Telefone</label>
+                    <input type="tel" name="phone" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-bold mb-2">Por que deseja adotar?</label>
+                    <textarea name="message" rows="3" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600"></textarea>
+                </div>
+                
+                <div class="flex space-x-4">
+                    <button type="button" onclick="closeAdoptModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-3 rounded-lg">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-lg">
+                        <i class="fas fa-paper-plane mr-2"></i>Enviar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        function filterPets() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const species = document.getElementById('speciesFilter').value;
+            const status = document.getElementById('statusFilter').value;
+            
+            const cards = document.querySelectorAll('.pet-card');
+            let visibleCount = 0;
+            
+            cards.forEach(card => {
+                const name = card.dataset.name;
+                const cardSpecies = card.dataset.species;
+                const cardStatus = card.dataset.status;
+                
+                const matchesSearch = name.includes(searchTerm);
+                const matchesSpecies = !species || cardSpecies === species;
+                const matchesStatus = !status || cardStatus === status;
+                
+                if (matchesSearch && matchesSpecies && matchesStatus) {
+                    card.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            document.getElementById('noResults').classList.toggle('hidden', visibleCount > 0);
+        }
+        
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('speciesFilter').value = '';
+            document.getElementById('statusFilter').value = '';
+            filterPets();
+        }
+        
+        function showAdoptModal(petId) {
+            document.getElementById('adopt_pet_id').value = petId;
+            document.getElementById('adoptModal').classList.remove('hidden');
+            document.getElementById('adoptModal').classList.add('flex');
+        }
+        
+        function closeAdoptModal() {
+            document.getElementById('adoptModal').classList.add('hidden');
+            document.getElementById('adoptModal').classList.remove('flex');
+        }
+        
+        async function submitAdoption(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+            
+            const data = {
+                pet_id: formData.get('pet_id'),
+                user_name: formData.get('user_name'),
+                user_email: formData.get('user_email'),
+                phone: formData.get('phone'),
+                message: formData.get('message')
+            };
+            
+            try {
+                const response = await fetch('/api/adoptions', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ ' + result.message);
+                    closeAdoptModal();
+                    location.reload();
+                }
+            } catch (error) {
+                alert('❌ Erro: ' + error.message);
+            }
+        }
+        
+        // Aplicar filtro inicial
+        window.onload = function() {
+            filterPets();
+        };
+    </script>
+</body>
+</html>
